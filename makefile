@@ -1,6 +1,6 @@
-CC = icpc
-MPICC = mpiicpc
-CFLAGS = -std=c++11 -qopenmp -O3 -D USE_MKL -mkl=sequential -Wall -xhost
+CC = icpx
+MPICC = mpiicpx
+CFLAGS = -std=c++11 -qopenmp -O3 -D USE_MKL -qmkl=sequential -Wall -xhost
 
 all: pWord2Vec pWord2Vec_mpi 
 

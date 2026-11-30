@@ -1,3 +1,5 @@
+#include <cstdio>
+#include <immintrin.h>
 /*
  * Copyright 2016 Intel Corporation
  *
