@@ -6,5 +6,5 @@ window size: 8
 batch size: 17
 starting learning rate: 0.02500
 stream from disk: 0
-starting training using file: ../data/text8
+starting training using file: /root/paralell-computing/pWord2Vec/data/text8
 

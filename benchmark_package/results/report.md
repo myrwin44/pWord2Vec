@@ -1,34 +1,46 @@
 # pWord2Vec performance benchmark
 
-Raw data: `results.csv`
-Measured configurations: 4 thread counts; 20 total runs.
+- Raw samples: `results.csv` (50 measured runs).
+- Thread configurations: 1, 2, 4, 8, 16.
+- Baseline: mean runtime at 1 thread = **0.362 s**.
 
-## Summary
+## Results
 
-| Threads | Runs | Mean (s) | Median (s) | Std. dev. (s) | Speedup | Efficiency | Est. tokens/s |
-|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 5 | 0.367 | 0.356 | 0.018 | 1.00x | 100.0% | 16 |
-| 2 | 5 | 0.369 | 0.359 | 0.027 | 1.00x | 49.8% | 16 |
-| 4 | 5 | 0.383 | 0.359 | 0.054 | 0.96x | 24.0% | 16 |
-| 8 | 5 | 0.391 | 0.368 | 0.058 | 0.94x | 11.8% | 16 |
+| Threads | Runs | Mean (s) | Median (s) | SD (s) | CV (%) | Speedup | Efficiency (%) | Reduction (%) | Est. tokens/s |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 10 | 0.362 | 0.361 | 0.006 | 1.57 | 1.00x | 100.0 | 0.0 | 17 |
+| 2 | 10 | 0.366 | 0.361 | 0.009 | 2.53 | 0.99x | 49.5 | -1.1 | 16 |
+| 4 | 10 | 0.368 | 0.364 | 0.014 | 3.81 | 0.99x | 24.6 | -1.5 | 16 |
+| 8 | 10 | 0.373 | 0.368 | 0.015 | 4.13 | 0.97x | 12.1 | -2.9 | 16 |
+| 16 | 10 | 0.367 | 0.365 | 0.006 | 1.74 | 0.99x | 6.2 | -1.2 | 16 |
 
-## Interpretation
+## Initial interpretation
 
-- Fastest measured configuration: **1 thread(s)**, mean runtime **0.367 s**.
-- Speedup of that configuration over the 1-thread baseline: **1.00x**.
-- Parallel efficiency at that configuration: **100.0%**.
-- Speedup is calculated as `mean_time(1 thread) / mean_time(N threads)`. 
-- Parallel efficiency is `speedup / N * 100%`; it measures how effectively additional threads are used.
+- Fastest tested point: **1 threads**, mean runtime **0.362 s**.
+- Speedup at that point: **1.00x**; parallel efficiency: **100.0%**.
+- Runtime coefficient of variation for the fastest point: **1.57%**.
+- A low efficiency at higher thread counts can indicate synchronization/contention, memory-bandwidth limits, oversubscription, or a workload too small to amortize parallel overhead; runtime plots alone do not identify which cause applies.
+- The CPU model detected inside a VM is the guest-visible virtual CPU description, not necessarily the exact physical processor installed in the Windows host.
 
-## Measurement notes
+## Measurement caveats
 
-- The 1-thread baseline uses the same OpenMP-enabled executable with `-threads 1`; it is a single-thread configuration, not a separately compiled non-OpenMP build.
-- Timing is process wall-clock time. It includes vocabulary loading, model initialization, corpus loading/training and writing the model to the operating system's null device.
-- The vocabulary is generated once before the measured runs and loaded with `-read-vocab` for every measured run, so the first measured configuration is not uniquely charged for vocabulary construction.
-- Estimated tokens/s is `(sum of vocabulary token counts after min-count × iterations) / elapsed time`; it is a comparable corpus-throughput estimate, not a count of non-subsampled SGD updates.
-- Use the same dataset, binary, hyperparameters, compiler flags, machine power mode and background-load conditions for all configurations.
-- Word2Vec uses stochastic updates and shared model state; identical embeddings are not expected across thread counts. This report measures runtime, not embedding quality.
+- `-threads 1` is the one-thread configuration of the same OpenMP-enabled binary, not a separately compiled serial-only binary.
+- Wall-clock timing covers the complete process, not only the SGD kernel.
+- Throughput is estimated from vocabulary counts × iterations; it is not an exact count of tokens surviving subsampling or SGD updates.
+- For a defensible comparison, use the same binary, compiler flags, dataset, hyperparameters, VM vCPU/RAM allocation, OMP settings and host power profile across all runs.
+- Compare means together with standard deviation/CV and the individual-run plots. A single fastest run is not a reliable estimate.
 
-## Plots
+## Hardware/configuration
 
-See `runtime.png` and `speedup.png` when Matplotlib is installed.
+See `system_profile.md` for the collected guest CPU, RAM, OS, virtualization, compiler, binary hash and experiment settings.
+
+## Generated figures
+
+- `runtime_mean_sd.png`: mean runtime with standard-deviation error bars.
+- `runtime_boxplot.png`: runtime distribution per thread count.
+- `runtime_per_run.png`: each measured sample, grouped by repeat.
+- `speedup.png`: measured speedup vs ideal linear scaling.
+- `efficiency.png`: parallel efficiency vs thread count.
+- `throughput.png`: estimated tokens per second.
+- `runtime_reduction.png`: percentage runtime reduction vs one thread.
+- `variability_cv.png`: coefficient of variation by thread count.
