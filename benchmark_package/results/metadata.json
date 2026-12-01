@@ -1,0 +1,31 @@
+{
+  "created_at": "2026-12-01T14:52:58+00:00",
+  "binary": "/root/paralell-computing/pWord2Vec/pWord2Vec",
+  "train_file": "/root/paralell-computing/pWord2Vec/data/text8",
+  "train_file_bytes": 134,
+  "vocab_file": "/root/paralell-computing/pWord2Vec/benchmark_package/results/vocab.txt",
+  "estimated_tokens_after_min_count": 3,
+  "estimated_tokens_per_run": 6,
+  "threads": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "repeats": 5,
+  "iterations": 2,
+  "vector_size": 100,
+  "window": 8,
+  "negative": 5,
+  "sample": "1e-4",
+  "min_count": 5,
+  "batch_size": 17,
+  "disk_streaming": false,
+  "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.43",
+  "processor": "unknown",
+  "logical_cpu_count": 2,
+  "hostname": "dev-server",
+  "python": "3.14.4",
+  "timing_scope": "end-to-end process wall-clock time; includes vocabulary read, initialization, corpus loading/training and model serialization to the OS null device",
+  "baseline_definition": "-threads 1 on the same OpenMP-enabled pWord2Vec executable; not a separately compiled non-OpenMP implementation"
+}
